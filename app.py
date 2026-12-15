@@ -53,7 +53,26 @@
 #   - ChatPromptTemplate          -> your reusable prompt with blanks to fill
 #   - StrOutputParser             -> turns the LLM's reply into a plain string
 #   - RecursiveCharacterTextSplitter -> chops long text into chunks
-#
+import streamlit as st
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableLambda
+from langchain_text_splitters import RecursiveCharacterTextSplitter #never learnt yet
+#will need to learn as i go
+import os
+from dotenv import load_dotenv
+
+
+
+
+
+
+
+
+
+
+
 # Tip: if an import fails, the package from Step 0 probably isn't installed
 # in your virtual environment (or the venv isn't activated).
 
@@ -63,6 +82,14 @@
 # -----------------------------------------------------------------------------
 # Call the dotenv loading function so Python can see what's in your .env file.
 #
+load_dotenv()
+
+if not os.getenv("NVIDIA_API_KEY"):
+    st.error("NVIDIA_API_KEY is missing. Check your .env file.")
+    st.stop()
+
+
+
 # Then CHECK that the key actually loaded (look it up with the os module).
 # If it's missing, stop the app with a friendly message instead of letting it
 # crash later with a confusing error.
@@ -75,6 +102,25 @@
 # -----------------------------------------------------------------------------
 # Make one ChatNVIDIA object and store it in a variable (e.g. "llm").
 #
+base_model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+api_key = os.getenv("NVIDIA_API_KEY")
+
+llm_fast = ChatNVIDIA( #faster response, with thinking disabled
+    model=base_model,
+    temperature=0.2,
+    max_completion_tokens=2048,
+    model_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
+)
+
+llm_thinking = ChatNVIDIA( #as thinking is enabled, response time dulls and is slower
+    model=base_model,
+    temperature=0.2,
+    max_completion_tokens=4096,
+    model_kwargs={"chat_template_kwargs": {"enable_thinking": True}},
+)
+prompt = "hello how is your day"
+print(llm_thinking.invoke(prompt).content)
+
 # Things to decide:
 #   - model: pick a chat model from build.nvidia.com
 #     (e.g. a Llama "instruct" model like the one in the slides)
