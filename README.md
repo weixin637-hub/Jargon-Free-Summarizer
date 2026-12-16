@@ -2,7 +2,7 @@
 
 Paste in a long, complicated text and get a plain-English summary back, in short, medium or long form.
 
-> **Status: in progress.** Setup and the model connection (Steps 0–3) are done. The app can't summarize text yet.
+> **Status: in progress.** Setup, the model connection and the summary lengths (Steps 0–4) are done. The app can't summarize text yet.
 
 ## The idea
 
@@ -25,9 +25,9 @@ The project started as an idea for a browser extension that explains jargon. I c
 | Part | Built by | What it covers |
 |---|---|---|
 | **Backend** | Me | Connecting to the model, writing the prompts, building the chains, and splitting and combining long texts |
-| **Frontend** | AI (Claude, by Anthropic) | The Streamlit page: text box, length picker, button, loading and error messages, and layout |
+| **Frontend** | AI (Claude Code, by Anthropic) | The Streamlit page: text box, length picker, button, loading and error messages, and layout |
 
-I'm writing the backend code myself to practise what I learned. Claude also wrote the step-by-step guide in the comments of `app.py`, and helps by explaining concepts and checking my code.
+I'm writing the backend code myself to practice what I have learned. Claude also wrote the step-by-step guide in the comments of `app.py`, and helps by explaining concepts and checking my code.
 
 The two parts meet at one function, `summarize(text, length_choice)`. The frontend calls it and shows whatever it returns.
 
@@ -54,38 +54,38 @@ Splitting a long text, summarizing each piece and then combining the results is 
 
 ### Backend (me)
 
-- [x] **Step 0:** Set up the virtual environment, packages and API key
-- [x] **Step 1:** Import the tools
-- [x] **Step 2:** Load the API key and check that it's there
-- [x] **Step 3:** Connect to the model
-- [ ] **Step 4:** Define what Short, Medium and Long mean
-- [ ] **Step 5:** Write the system message (the rules the model follows)
-- [ ] **Step 6:** Build the prompt template
-- [ ] **Step 7:** Connect the template, model and output parser into a chain
-- [ ] **Step 8:** Test all three lengths and improve the prompts
-- [ ] **Step 9:** Split long text into chunks
-- [ ] **Step 10:** Summarize every chunk
-- [ ] **Step 11:** Combine the chunk summaries into one
-- [ ] **Step 12:** Put it all into one `summarize()` function
+- ✅ **Step 0:** Set up the virtual environment, packages and API key
+- ✅ **Step 1:** Import the tools
+- ✅ **Step 2:** Load the API key and check that it's there
+- ✅ **Step 3:** Connect to the model
+- ✅ **Step 4:** Define what Short, Medium and Long mean
+- ⬜ **Step 5:** Write the system message (the rules the model follows)
+- ⬜ **Step 6:** Build the prompt template
+- ⬜ **Step 7:** Connect the template, model and output parser into a chain
+- ⬜ **Step 8:** Test all three lengths and improve the prompts
+- ⬜ **Step 9:** Split long text into chunks
+- ⬜ **Step 10:** Summarize every chunk
+- ⬜ **Step 11:** Combine the chunk summaries into one
+- ⬜ **Step 12:** Put it all into one `summarize()` function
 
 ### Frontend (AI)
 
-- [ ] **Step 13:** Create the page with a title and short description
-- [ ] **Step 14:** Add the text box, length picker and button
-- [ ] **Step 15:** Check for empty or overly long text
-- [ ] **Step 16:** Show the summary, with a loading indicator
-- [ ] **Step 17:** Show friendly error messages
+- ⬜ **Step 13:** Create the page with a title and short description
+- ⬜ **Step 14:** Add the text box, length picker and button
+- ⬜ **Step 15:** Check for empty or overly long text
+- ⬜ **Step 16:** Show the summary, with a loading indicator
+- ⬜ **Step 17:** Show friendly error messages
 
 ### Both
 
-- [ ] **Step 18:** Test the finished app with different kinds of text
+- ⬜ **Step 18:** Test the finished app with different kinds of text
 
 ### Extras, if there's time
 
-- [ ] **Step 19:** A jargon glossary next to the summary
-- [ ] **Step 20:** Follow-up questions
-- [ ] **Step 21:** File upload (`.txt` and `.pdf`)
-- [ ] **Step 22:** Put the app online
+- ⬜ **Step 19:** A jargon glossary next to the summary
+- ⬜ **Step 20:** Follow-up questions
+- ⬜ **Step 21:** File upload (`.txt` and `.pdf`)
+- ⬜ **Step 22:** Put the app online
 
 ## Run it yourself
 

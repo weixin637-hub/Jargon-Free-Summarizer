@@ -87,7 +87,14 @@ load_dotenv()
 if not os.getenv("NVIDIA_API_KEY"):
     st.error("NVIDIA_API_KEY is missing. Check your .env file.")
     st.stop()
+    
+#Notes:
+# Python doesn't read .env files by itself. Your key sits in that file, 
+# and dotenv is what brings it into your program
+#Without load_dotenv(), the file would just sit there, 
+# os.getenv("NVIDIA_API_KEY") would give you None
 
+#load_dotenv()	Reads .env into memory
 
 
 # Then CHECK that the key actually loaded (look it up with the os module).
@@ -118,8 +125,8 @@ llm_thinking = ChatNVIDIA( #as thinking is enabled, response time dulls and is s
     max_completion_tokens=4096,
     model_kwargs={"chat_template_kwargs": {"enable_thinking": True}},
 )
-prompt = "hello how is your day"
-print(llm_thinking.invoke(prompt).content)
+#Notes:
+# os.getenv()	Gets a value from memory, memory came from load.dotenv()
 
 # Things to decide:
 #   - model: pick a chat model from build.nvidia.com
@@ -136,7 +143,13 @@ print(llm_thinking.invoke(prompt).content)
 # -----------------------------------------------------------------------------
 # Make a dictionary where each key is an option ("Short", "Medium", "Long")
 # and each value is an INSTRUCTION SENTENCE telling the LLM what to produce.
-#
+Summarization = {
+    "Short": "Summarize this text in 2 to 3 sentences with only the main point",
+    "Medium": "Summarize this text to only one paragraph plus 3 to 5 bullet points",
+    "Long": "Break down this text with small headings, explaining each part",
+}
+
+
 # Why sentences instead of word counts?
 #   LLMs are bad at counting words. They're good at following a description.
 #   So instead of "100 words", describe the shape, for example:
