@@ -2,7 +2,7 @@
 
 Paste in a long, complicated text and get a plain-English summary back, in short, medium or long form.
 
-> **Status: in progress.** Setup, the model connection and the summary lengths (Steps 0–4) are done. The app can't summarize text yet.
+> **Status: in progress.** Setup, the model connection and the summary lengths (Steps 0–8) are done. The app can summarize the text to a certain extent at the moment o-o
 
 ## The idea
 
@@ -59,10 +59,10 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - ✅ **Step 2:** Load the API key and check that it's there
 - ✅ **Step 3:** Connect to the model
 - ✅ **Step 4:** Define what Short, Medium and Long mean
-- ⬜ **Step 5:** Write the system message (the rules the model follows)
-- ⬜ **Step 6:** Build the prompt template
-- ⬜ **Step 7:** Connect the template, model and output parser into a chain
-- ⬜ **Step 8:** Test all three lengths and improve the prompts
+- ✅ **Step 5:** Write the system message (the rules the model follows)
+- ✅ **Step 6:** Build the prompt template
+- ✅ **Step 7:** Connect the template, model and output parser into a chain
+- ✅ **Step 8:** Test all three lengths and improve the prompts
 - ⬜ **Step 9:** Split long text into chunks
 - ⬜ **Step 10:** Summarize every chunk
 - ⬜ **Step 11:** Combine the chunk summaries into one
