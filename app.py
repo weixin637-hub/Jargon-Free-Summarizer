@@ -318,18 +318,21 @@ splitter = RecursiveCharacterTextSplitter(
 # Each chunk is still summarized separately, so the repeated part will just give
 # the model some context so that ideas are less likely to get lost at the cuts.
 
+# with open("sample_article.txt", encoding="utf-8") as file:
+#     long_text = file.read()
 
+# chunks = splitter.split_text(long_text)
 #splitting a raw strring -> List[str]
 #split_text() gives us a list of chunks
 
-chunks = splitter.split_text(text_to_test)
+
 # print(len(chunks)) #find out how many chunks there are 
 # print(type(chunks)) #note that chunks is now a list
-for number, chunk in enumerate(chunks,start=1):
-    print(f"\n===== CHUNK {number}: {len(chunk)} characters =====")
-    print(chunk[:300]) #shows first 300 characters only
-    print("...")
-    print(chunk[-300:]) #shows last 300 characters only
+# for number, chunk in enumerate(chunks,start=1):
+#     print(f"\n===== CHUNK {number}: {len(chunk)} characters =====")
+#     print(chunk[:300]) #shows first 300 characters only
+#     print("...")
+#     print(chunk[-300:]) #shows last 300 characters only
 
 #number counts the no of items inside the list one by one, start = 1 will make sure counting starts from 1 and not 0
 #chunk is the text of that chunk
