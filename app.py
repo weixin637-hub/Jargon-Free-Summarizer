@@ -274,10 +274,18 @@ summary_chain = prompt_template | llm_fast | parser
 # short sample paragraph and one of your length instructions, and print the
 # result.
 
-text_to_test = """A tensor may be represented as a (potentially multidimensional) array. Just as a vector in an n-dimensional space is represented by a one-dimensional array with n components with respect to a given basis, any tensor with respect to a basis is represented by a multidimensional array. For example, a linear operator is represented in a basis as a two-dimensional square n × n array. The numbers in the multidimensional array are known as the components or elements of the tensor. They are denoted by indices giving their position in the array, as subscripts and superscripts, following the symbolic name of the tensor. For example, the components of an order-2 tensor T could be denoted Tij , where i and j are indices running from 1 to n, or also by T i
+text_to_test = """A tensor may be represented as a (potentially multidimensional) array. Just as a vector 
+in an n-dimensional space is represented by a one-dimensional array with n components with respect to a 
+given basis, any tensor with respect to a basis is represented by a multidimensional array. For example, a 
+linear operator is represented in a basis as a two-dimensional square n × n array. The numbers in the 
+multidimensional array are known as the components or elements of the tensor. They are denoted by indices 
+giving their position in the array, as subscripts and superscripts, following the symbolic name of the tensor.
+For example, the components of an order-2 tensor T could be denoted Tij , where i and j are indices running from 1 to n, or also by T i
 j. Whether an index is displayed as a superscript or subscript depends on the transformation properties of the tensor, described below. Thus while Tij and Ti
 j can both be expressed as n-by-n matrices, and are numerically related via index juggling, the difference in their transformation laws indicates it would be improper to add them together
 """
+
+
 # print(summary_chain.invoke({'length_instruction':Summarization['Long'],
                             # 'text':text_to_test}))
                             #code for testing with users pasted text and their choice of length
@@ -302,7 +310,39 @@ j can both be expressed as n-by-n matrices, and are numerically related via inde
 # -----------------------------------------------------------------------------
 # Problem: every model has a limit on how much text it can read at once
 # (its "context window"), and quality drops on very long inputs anyway.
-#
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size = 15000, #chunk_size is the maximum size of each piece/chunk, in characters, 
+    #not words. 15,000 is roughly 2,500 words
+    chunk_overlap = 500) 
+#Note: repeats the end of one chunk at the start of the next.
+# Each chunk is still summarized separately, so the repeated part will just give
+# the model some context so that ideas are less likely to get lost at the cuts.
+
+
+#splitting a raw strring -> List[str]
+#split_text() gives us a list of chunks
+
+chunks = splitter.split_text(text_to_test)
+# print(len(chunks)) #find out how many chunks there are 
+# print(type(chunks)) #note that chunks is now a list
+for number, chunk in enumerate(chunks,start=1):
+    print(f"\n===== CHUNK {number}: {len(chunk)} characters =====")
+    print(chunk[:300]) #shows first 300 characters only
+    print("...")
+    print(chunk[-300:]) #shows last 300 characters only
+
+#number counts the no of items inside the list one by one, start = 1 will make sure counting starts from 1 and not 0
+#chunk is the text of that chunk
+#enumerate() goes through a LIST & counts the items as it goes, each time of the loop, gives us 2 things:
+#the count and the item
+
+
+
+
+
+
+
+
 # Solution: cut the text into overlapping pieces.
 #   Create a RecursiveCharacterTextSplitter and choose:
 #     - chunk_size     -> how big each piece is (in characters)
