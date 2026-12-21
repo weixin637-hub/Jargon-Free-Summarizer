@@ -2,13 +2,15 @@
 
 Paste in a long, complicated text and get a plain-English summary back, in short, medium or long form.
 
-> **Status: working, still being tested.** The summarizer (Steps 0–12) and the web page (Steps 13–17) are done. Final testing and putting it online are next.
+**[Try the app here](https://lexi-jargon-free-summarizer.streamlit.app)**
+
+> **Status: online.** The summarizer (Steps 0–12) and the web page (Steps 13–17) are finished, and the app runs on Streamlit Community Cloud. I'm still testing it with different kinds of text.
 
 ## The idea
 
-A lot of useful information is buried in long texts full of technical words. This app will let anyone:
+A lot of useful information is buried in long texts full of technical words. This app lets anyone:
 
-1. Paste in a large block of text.
+1. Paste in a large block of text, up to 100,000 characters (about 16,000 words).
 2. Choose a **Short**, **Medium** or **Long** summary.
 3. Read an explanation in everyday language, with any unavoidable jargon explained in brackets.
 
@@ -20,18 +22,18 @@ A lot of useful information is buried in long texts full of technical words. Thi
 
 The project started as an idea for a browser extension that explains jargon. I changed it to a web app so that I could build it in Python and apply what I learned in NVIDIA's *Building LLM Applications with Prompt Engineering* course.
 
-## Who builds what
+## Who built what
 
 | Part | Built by | What it covers |
 |---|---|---|
 | **Backend** | Me | Connecting to the model, writing the prompts, building the chains, and splitting and combining long texts |
-| **Frontend** | AI (Claude Code, by Anthropic) | The Streamlit page: text box, length picker, button, loading and error messages, and layout |
+| **Frontend** | AI (Claude Code, by Anthropic) | The Streamlit page: text box, length picker, button, loading and error messages, layout, and the guide character, Lexi |
 
-I'm writing the backend code myself to practice what I have learned. Claude also wrote the step-by-step guide in the comments of `app.py`, and helps by explaining concepts and checking my code.
+I wrote the backend code myself to practice what I have learned. Claude also wrote the step-by-step guide in the comments of `app.py`, and helped by explaining concepts and checking my code.
 
 The two parts meet at one function, `summarize(text, length_choice)`. The frontend calls it and shows whatever it returns.
 
-## How it will work
+## How it works
 
 ```
 Pasted text
@@ -49,8 +51,9 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - **LangChain** for prompt templates and chains
 - **NVIDIA's hosted API** for the model, `nvidia/nemotron-3.5-lightning-30b-a3b`
 - **Streamlit** for the web page, with a custom guide character, Lexi, drawn in SVG (in the `ui` folder)
+- **Streamlit Community Cloud** for hosting
 
-## Steps to finish
+## Progress
 
 ### Backend (me)
 
@@ -85,7 +88,15 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - ⬜ **Step 19:** A jargon glossary next to the summary
 - ⬜ **Step 20:** Follow-up questions
 - ⬜ **Step 21:** File upload (`.txt` and `.pdf`)
-- ⬜ **Step 22:** Put the app online
+- ✅ **Step 22:** Put the app online
+
+## The online version
+
+The app is at [lexi-jargon-free-summarizer.streamlit.app](https://lexi-jargon-free-summarizer.streamlit.app).
+
+- **It updates itself.** Whenever a change is merged into `main`, the online app picks it up.
+- **It sleeps after 12 hours without visitors.** If you see a sleeping page, click the button to wake it up. It can take a moment to start.
+- **The API key isn't in this repository.** It's stored in the app's private Secrets settings.
 
 ## Run it yourself
 
@@ -127,7 +138,7 @@ You'll need Python and a free API key from [build.nvidia.com](https://build.nvid
 ## Good to know
 
 - **Don't paste private or confidential text.** Whatever you paste is sent to NVIDIA's servers, and their trial terms don't allow personal or confidential data.
-- **The free API is for testing only.** Running this as a public app would need a paid plan or a different provider.
+- **The online app is a small demo.** It uses NVIDIA's free API, which is for testing only and limits how many requests can be made. If the app says the AI service is busy, wait a minute and try again. A full public launch would need a paid plan or a different provider.
 - **Summaries can contain mistakes.** Check the original text for anything important.
 
 ## License
