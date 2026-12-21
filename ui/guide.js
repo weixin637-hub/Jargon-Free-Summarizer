@@ -1,6 +1,7 @@
 // Runs Lexi: draws the globe, moves her eyes and types out what she says.
 // Streamlit calls this function again whenever Python sends a new mood or line.
 
+const FRAME = 30; // milliseconds between drawings, so about 30 a second. A fast screen would ask for up to 240
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // Every symbol has a place on the globe and one of five shapes.
@@ -50,8 +51,32 @@ function start(root) {
   const spoken = root.querySelector(".sr");
   const looks = root.querySelectorAll(".look");
   const figures = root.querySelectorAll(".lexi");
+  let timer = 0, stopped = false;
   let turn = 0, sweep = 0, energy = 0, push = 0, last = 0, frame = 0, typing = 0, text = null, dragX = null;
   let routine = 0, swap = 0, glance = 0, playing = false;
+
+  let onScreen = true;
+
+  // A timer instead of running on every screen refresh
+  function tick() {
+    timer = setTimeout(() => {
+      if (!onScreen) return tick(); // rest while she's scrolled out of view
+      frame = requestAnimationFrame((now) => { draw(now); move(now / 1000); if (!stopped) tick(); });
+    }, FRAME);
+  }
+
+  // Lexi's small movements. wave(4.5) goes smoothly from 0 to 1 and back every 4.5 seconds.
+  function move(time) {
+    const wave = (seconds) => 0.5 - 0.5 * Math.cos((time / seconds) * Math.PI * 2);
+    const blink = (time % 5) / 0.3; // the first 0.3 seconds of every 5
+    const set = (name, value) => root.style.setProperty(name, value);
+    set("--breathe", `${(wave(4.5) * 5).toFixed(2)}px`);
+    set("--tail", `${(wave(5.5) * 3.2 - 1.2).toFixed(2)}deg`);
+    set("--ahoge", `${(wave(3.2) * 3.2 - 1.2).toFixed(2)}deg`);
+    set("--blink", blink < 1 ? Math.max(0.06, Math.abs(1 - blink * 2)).toFixed(2) : 1);
+    set("--leg-a", `${(3.5 - wave(2.6) * 7).toFixed(2)}deg`);
+    set("--leg-b", `${(wave(2.6) * 7 - 3.5).toFixed(2)}deg`);
+  }
 
   function draw(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
@@ -91,7 +116,6 @@ function start(root) {
     ctx.arc(cx, cy, r + 30, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
-    if (!calm.matches) frame = requestAnimationFrame(draw);
   }
 
   function say(next) {
@@ -169,7 +193,9 @@ function start(root) {
   window.addEventListener("pointermove", look, { passive: true });
   const resized = new ResizeObserver(() => { if (calm.matches) draw(performance.now()); });
   resized.observe(canvas);
-  frame = requestAnimationFrame(draw);
+  const visible = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; });
+  visible.observe(canvas);
+  if (calm.matches) draw(performance.now()); else tick();
 
   return {
     update({ mood, line: next, idlePoses }) {
@@ -181,12 +207,15 @@ function start(root) {
       say(next);
     },
     stop() {
+      stopped = true;
+      clearTimeout(timer);
       cancelAnimationFrame(frame);
       clearInterval(typing);
       clearTimeout(routine);
       clearTimeout(swap);
       clearInterval(glance);
       resized.disconnect();
+      visible.disconnect();
       window.removeEventListener("pointermove", look);
       canvas.removeEventListener("pointerdown", grab);
       canvas.removeEventListener("pointermove", drag);

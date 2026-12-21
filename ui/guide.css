@@ -91,25 +91,21 @@
 .guide[data-mood="thinking"] .head { transform: rotate(-4deg); }
 .guide[data-mood="done"] .head { transform: rotate(4deg); }
 .guide[data-mood="worried"] .head { transform: rotate(-3deg) translateY(4px); }
-.lid { transform-origin: 0 6px; }
+/* Breathing, hair, blinking and legs: guide.js changes these variables about 30 times a
+   second. Normal CSS animations would redraw her on every refresh of a fast screen. */
+.body-bob, .side { transform: translateY(var(--breathe, 0)); }
+.tail { transform-origin: 450px 240px; transform: rotate(var(--tail, 0deg)); }
+.ahoge { transform-origin: 400px 204px; transform: rotate(var(--ahoge, 0deg)); }
+.lid { transform-origin: 0 6px; transform: scaleY(var(--blink, 1)); }
+.leg { transform-origin: 360px 815px; transform: rotate(var(--leg-a, 0deg)); }
+.leg-b { transform: rotate(var(--leg-b, 0deg)); }
 @media (prefers-reduced-motion: no-preference) {
-  .body-bob { animation: bob 4.5s ease-in-out infinite; }
-  .tail { transform-origin: 450px 240px; animation: sway 5.5s ease-in-out infinite; }
-  .ahoge { transform-origin: 400px 204px; animation: sway 3.2s ease-in-out infinite; }
-  .lid { animation: blink 5s infinite; }
-  .side { animation: bob 5s ease-in-out infinite; }
-  .leg { transform-origin: 360px 815px; animation: swing 2.6s ease-in-out infinite; }
-  .leg-b { animation-delay: -1.3s; }
   .guide[data-act="stretch"] .act-stretch { transform-origin: 400px 620px; animation: reach 2.4s ease-in-out infinite; }
   .lexi.flicker { animation: flicker .34s steps(1); }
   .dots i { animation: typing 1.2s ease-in-out infinite; }
   .dots i:nth-child(2) { animation-delay: .15s; }
   .dots i:nth-child(3) { animation-delay: .3s; }
 }
-@keyframes bob { 50% { transform: translateY(5px); } }
-@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(2deg); } }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
-@keyframes swing { 0%, 100% { transform: rotate(3.5deg) scaleY(1); } 50% { transform: rotate(-3.5deg) scaleY(.93); } }
 @keyframes reach { 50% { transform: scaleY(1.035); } }
 /* Lexi is a picture on a screen, so she flickers when she changes pose */
 @keyframes flicker {
