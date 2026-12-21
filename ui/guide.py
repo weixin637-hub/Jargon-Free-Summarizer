@@ -1,7 +1,7 @@
 """The look of the page: Lexi, her monitor, the background and the copy button.
 
 app.py uses add_style(), show_warning(), show_lexi(), show_character_count()
-and show_copy_button().
+show_glossary() and show_copy_button().
 Nothing in here talks to the model.
 """
 
@@ -118,6 +118,17 @@ def show_warning(text):
 def show_character_count(box, start, limit):
     """A live count for the text box whose key is `box`."""
     _count(key="count", data={"box": box, "start": start, "limit": limit})
+
+
+def show_glossary(terms):
+    """The hard words and their meanings, in a card under the summary."""
+    if terms is None:
+        st.caption("I couldn't make the word list this time. Press Try again if you'd like one.")
+    elif not terms:
+        st.caption("No tricky words found in this text.")
+    else:
+        rows = "".join(f"<div><dt>{escape(t.word)}</dt><dd>{escape(t.meaning)}</dd></div>" for t in terms)
+        st.html(f'<section class="glossary"><h3>Jargon explained</h3><dl>{rows}</dl></section>')
 
 
 def show_copy_button(text):
