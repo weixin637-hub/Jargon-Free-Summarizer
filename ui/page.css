@@ -60,10 +60,18 @@ h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important
 .st-key-summary :is(p, li) { font-size: 17px; line-height: 1.6; max-width: 68ch; }
 .st-key-summary :is(h1, h2, h3, h4, h5, h6) { font-size: 20px; padding: 12px 0 4px; }
 
+/* Jargon glossary under the summary */
+.glossary { padding: 24px 32px; border-radius: var(--radius); border: var(--outline); background: rgb(255 255 255 / .05); }
+.glossary h3 { margin: 0 0 16px; padding: 0; font-size: 20px; }
+.glossary dl { display: grid; gap: 16px; margin: 0 !important; padding: 0 !important; }
+.glossary dt { margin: 0; padding: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.glossary :is(dt, dd)::first-letter { text-transform: uppercase; }
+.glossary dd { margin: 0 !important; padding: 0; font-size: 16px; line-height: 1.5; color: #c9d6ec; text-wrap: pretty; }
+
 @media (max-width: 640px) {
   .stMainBlockContainer { padding: 64px 16px 48px; }
   .stColumn:has(.st-key-intro) { padding: 16px; }
   .stHorizontalBlock:has(.st-key-lexi) { gap: 16px; }
   h1 { font-size: 32px !important; }
-  .st-key-summary { padding: 16px; }
+  .st-key-summary, .glossary { padding: 16px; }
 }

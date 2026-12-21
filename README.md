@@ -85,7 +85,7 @@ Splitting a long text, summarizing each piece and then combining the results is 
 
 ### Extras, if there's time
 
-- ⬜ **Step 19:** A jargon glossary next to the summary
+- ✅ **Step 19:** A jargon glossary under the summary, made at the same time
 - ⬜ **Step 20:** Follow-up questions
 - ⬜ **Step 21:** File upload (`.txt` and `.pdf`)
 - ✅ **Step 22:** Put the app online
