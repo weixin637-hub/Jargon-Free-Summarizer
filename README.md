@@ -83,7 +83,7 @@ Splitting a long text, summarizing each piece and then combining the results is 
 
 ### Both
 
-- ⬜ **Step 18:** Test the finished app with different kinds of text
+- ✅ **Step 18:** Test the finished app with different kinds of text
 
 ### Extras, if there's time
 
