@@ -1,0 +1,20 @@
+# Colours and fonts for the whole page. Change them here.
+[theme]
+base = "dark"
+primaryColor = "#4dff9a"
+backgroundColor = "#081230"
+secondaryBackgroundColor = "#13244e"
+textColor = "#f3edda"
+borderColor = "rgba(255, 255, 255, 0.15)"
+showWidgetBorder = true
+baseRadius = "16px"
+buttonRadius = "full"
+font = "Atkinson Hyperlegible Next:https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap"
+headingFontWeights = [800, 700, 700]
+
+[browser]
+gatherUsageStats = false
+
+[runner]
+# Off, so a leftover value on its own line in app.py doesn't get printed on the page.
+magicEnabled = false
