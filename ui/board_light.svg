@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 720" preserveAspectRatio="none">
+  <defs><linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="120" y2="720"><stop offset="0" stop-color="#eef7c0"/><stop offset=".6" stop-color="#d3efcb" stop-opacity=".75"/><stop offset="1" stop-color="#bfe8d2" stop-opacity="0"/></linearGradient></defs>
+  <g fill="url(#sun)">
+    <path d="M0 0H70L0 60Z" opacity=".07"/>
+    <path d="M0 250L182 350V640L0 540Z" opacity=".11"/>
+    <path d="M196 358L420 481V720H330L196 648Z" opacity=".11"/>
+    <path d="M434 489L560 558V720H434Z" opacity=".08"/>
+  </g>
+</svg>

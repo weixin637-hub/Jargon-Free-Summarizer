@@ -5,12 +5,13 @@ primaryColor = "#4dff9a"
 backgroundColor = "#081230"
 secondaryBackgroundColor = "#13244e"
 textColor = "#f3edda"
-borderColor = "rgba(255, 255, 255, 0.15)"
+borderColor = "rgba(255, 255, 255, 0.3)"
 showWidgetBorder = true
 baseRadius = "16px"
 buttonRadius = "full"
 font = "Atkinson Hyperlegible Next:https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap"
-headingFontWeights = [800, 700, 700]
+headingFont = "Kalam:https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap"
+headingFontWeights = [700, 700, 700]
 
 [browser]
 gatherUsageStats = false
