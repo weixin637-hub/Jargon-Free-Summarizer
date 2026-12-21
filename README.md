@@ -10,9 +10,10 @@ Paste in a long, complicated text and get a plain-English summary back, in short
 
 A lot of useful information is buried in long texts full of technical words. This app lets anyone:
 
-1. Paste in a large block of text, up to 100,000 characters (about 16,000 words).
+1. Paste in a large block of text, or upload a `.txt` or `.pdf` file, up to 100,000 characters (about 16,000 words).
 2. Choose a **Short**, **Medium** or **Long** summary.
-3. Read an explanation in everyday language, with any unavoidable jargon explained in brackets.
+3. Read an explanation in everyday language, with a glossary of the hard words underneath.
+4. Ask Lexi follow-up questions about the text.
 
 | Option | What you get |
 |---|---|
@@ -50,6 +51,7 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - **Python**
 - **LangChain** for prompt templates and chains
 - **NVIDIA's hosted API** for the model, `nvidia/nemotron-3.5-lightning-30b-a3b`
+- **pypdf** for reading PDF files
 - **Streamlit** for the web page, with a custom guide character, Lexi, drawn in SVG (in the `ui` folder)
 - **Streamlit Community Cloud** for hosting
 
@@ -86,8 +88,8 @@ Splitting a long text, summarizing each piece and then combining the results is 
 ### Extras, if there's time
 
 - ✅ **Step 19:** A jargon glossary under the summary, made at the same time
-- ⬜ **Step 20:** Follow-up questions
-- ⬜ **Step 21:** File upload (`.txt` and `.pdf`)
+- ✅ **Step 20:** Follow-up questions
+- ✅ **Step 21:** File upload (`.txt` and `.pdf`)
 - ✅ **Step 22:** Put the app online
 
 ## The online version
