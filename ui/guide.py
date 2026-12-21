@@ -23,6 +23,11 @@ def read(name):
     return (FOLDER / name).read_text(encoding="utf-8")
 
 
+def picture(name):
+    """Turn a drawing in this folder into something CSS and HTML can use directly."""
+    return "data:image/svg+xml;base64," + b64encode(read(f"{name}.svg").encode()).decode()
+
+
 _lexi = st.components.v2.component(
     "lexi_guide", html=read("guide.html"), css=read("guide.css"), js=read("guide.js")
 )
@@ -38,7 +43,7 @@ _count = st.components.v2.component(
     "live_count",
     html="<p></p>",
     css="""
-    p { margin: 0; font: 400 15px/24px var(--st-font); color: #b7c9e6; }
+    p { margin: 0; font: 400 15px/24px var(--st-font); color: #dcebe3; }
     p.over { color: #ffdf9e; font-weight: 600; }
     """,
     js="""
@@ -112,9 +117,8 @@ def show_lexi(mood, line):
 
 def show_warning(text):
     """An amber strip with the pixel danger icon (danger.svg)."""
-    icon = b64encode(read("danger.svg").encode()).decode()  # Streamlit removes plain <svg> tags
     st.html(
-        f'<div class="privacy" role="note"><img alt="Warning" src="data:image/svg+xml;base64,{icon}">'
+        f'<div class="privacy" role="note"><img alt="Warning" src="{picture("danger")}">'
         f"<p>{escape(text)}</p></div>"
     )
 
@@ -141,6 +145,9 @@ def show_copy_button(text):
 
 def add_style():
     """The page's colours and spacing, and the falling 0s and 1s behind it."""
-    st.html(f"<style>{read('page.css')}</style>")
+    css = read("page.css")
+    for name in ("board_light", "chalk_dust", "chalk_line", "chalk_mask", "chalk_tray"):
+        css = css.replace(f"picture({name})", f"url({picture(name)})")
+    st.html(f"<style>{css}</style>")
     with st.container(key="rain"):
         _rain(key="digits")

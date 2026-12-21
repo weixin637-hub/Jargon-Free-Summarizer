@@ -4,39 +4,64 @@
 .stApp {
   --page: 1096px;
   --radius: 16px;                          /* one corner size for every card and box */
-  --outline: 1px solid rgb(255 255 255 / .15); /* one outline, turns mint when focused */
+  --outline: 1px solid rgb(255 255 255 / .3);  /* one chalk outline, turns mint when focused */
   isolation: isolate;
   background: linear-gradient(180deg, #050a22 0%, #0a2362 34%, #08705f 68%, #15996d 100%);
 }
 
-/* The form sits on a dark panel, so the words stay readable on top of the green */
+/* The greenboard. Its cream frame matches Lexi's monitor. The layers, from the top:
+   chalk dust, sunlight from a window, the green board, and the frame around it. */
 .stColumn:has(.st-key-intro) {
-  padding: 32px; border-radius: var(--radius);
-  background: rgb(6 13 40 / .84); border: var(--outline);
+  position: relative; padding: 16px 32px 32px; margin-bottom: 32px;
+  border: 16px solid transparent; border-radius: var(--radius);
+  background:
+    picture(chalk_dust) padding-box,
+    picture(board_light) 0 0 / 100% 760px no-repeat padding-box,
+    linear-gradient(105deg, #1c6a5f, #14534d 45%, #0c3c3e) padding-box,
+    linear-gradient(160deg, #f8f1dd, #ece3cb 45%, #b8ad8e) border-box;
+  box-shadow: 0 24px 48px rgb(0 0 0 / .35);
 }
+.stColumn:has(.st-key-intro)::before { /* soft shadow where the board meets the frame */
+  content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 32px rgb(0 20 20 / .5);
+}
+.stColumn:has(.st-key-intro)::after { /* the tray, with an eraser and chalk */
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: -32px; height: 46px; pointer-events: none;
+  background:
+    picture(chalk_tray) right 24px top 0 no-repeat,
+    linear-gradient(#fbf5e4, #d8cdaf 60%, #a89c7c) 0 28px / 100% 16px no-repeat;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3));
+}
+
+/* Chalk writing: the headings, and a hand-drawn line under the title */
+h1, h2, h3, .glossary h3 { font-family: Kalam, var(--st-heading-font, sans-serif) !important; color: #f8f5ea; }
+.stColumn:has(.st-key-intro) :is(h1, h2, h3) { -webkit-mask-image: picture(chalk_mask); mask-image: picture(chalk_mask); }
+.stColumn:has(.st-key-intro) h1 { background: picture(chalk_line) 0 100% / min(100%, 380px) 14px no-repeat; }
 
 /* Privacy warning */
 .privacy {
-  display: flex; align-items: center; gap: 16px; padding: 16px;
-  border-radius: var(--radius); border: var(--outline); background: rgb(255 183 77 / .14);
+  display: flex; align-items: center; gap: 16px; padding: 8px 16px;
+  border-radius: var(--radius); border: var(--outline); background: rgb(255 183 77 / .16);
 }
-.privacy img { flex: none; width: 56px; height: 56px; border-radius: 8px; }
+.privacy img { flex: none; width: 48px; height: 48px; border-radius: 8px; }
 .privacy p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; color: #ffdf9e; text-wrap: pretty; }
 
 .stAppHeader { background: transparent; }
 .st-key-rain { position: absolute; height: 0; }
 
-.stMainBlockContainer { max-width: calc(var(--page) + 64px); padding: 64px 32px 64px; }
-h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important; }
+.stMainBlockContainer { max-width: calc(var(--page) + 64px); padding: 48px 32px 64px; }
+h1 { text-wrap: balance; font-size: 38px !important; line-height: 1.2 !important; padding: 0 0 16px !important; }
 .st-key-intro p { font-size: 18px; }
 
 /* Keep Lexi in view while a long summary scrolls past */
 @media (min-width: 641px) {
-  .stColumn:has(.st-key-lexi) { position: sticky; top: 64px; align-self: flex-start; }
+  .stColumn:has(.st-key-lexi) { position: sticky; top: 48px; align-self: flex-start; }
 }
 
 /* Text box: same corners and outline as the cards. The selector and buttons are fully round */
 .stTextArea [data-baseweb="textarea"], .stTextArea [data-testid="stTextAreaRootElement"] { border-radius: var(--radius); }
+.stTextArea [data-testid="stTextAreaRootElement"], .stChatInput > div { background: rgb(5 28 30 / .5); }
+.stTextArea textarea, .stChatInput :is(div, textarea) { background-color: transparent; }
+.stTextArea textarea::placeholder, .stChatInput textarea::placeholder { color: #c2d6cf; opacity: 1; }
 .stTextArea textarea { font-size: 16px; line-height: 1.55; }
 .stTextArea label p, .stButtonGroup label p { font-size: 16px; font-weight: 600; }
 .stButton button { min-height: 48px; }
@@ -45,17 +70,28 @@ h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important
 .st-key-go button:not(:disabled), .st-key-go button:not(:disabled) p { color: #06142e; }
 .st-key-go button p { font-size: 18px; }
 
+/* Quieter buttons: just a chalk outline, so Summarize stands out */
+[data-testid="stFileUploaderDropzone"] button, .st-key-again button { background: transparent; border: var(--outline); }
+[data-testid="stFileUploaderDropzone"] :is(span, small) { color: #dcebe3; }
+:is([data-testid="stFileUploaderDropzone"], .st-key-again) button:hover { border-color: #4dff9a; color: #4dff9a; }
+
 /* Length selector: one round outline, with the chosen length as a pill inside it */
 .stButtonGroup [role="radiogroup"] { border: var(--outline); border-radius: 999px; padding: 4px; }
 .stButtonGroup [role="radio"] { border-radius: 999px !important; border-color: transparent !important; margin: 0 !important; background: transparent; }
-.stButtonGroup [role="radio"][aria-checked="true"] { border-color: #4dff9a !important; background: rgb(77 255 154 / .14); }
+.stButtonGroup [role="radio"][aria-checked="true"] { border-color: #4dff9a !important; background: rgb(5 28 30 / .55); }
 .stButtonGroup [role="radio"]:focus-visible { outline: 2px solid #4dff9a; outline-offset: 2px; }
 
 /* Small notes, bright enough to read easily */
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #b7c9e6; opacity: 1; font-size: 15px; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #dcebe3; opacity: 1; font-size: 15px; }
 
-/* The finished summary */
-.st-key-summary { background: #f3edda; padding: 24px 32px; border-radius: var(--radius); }
+/* The finished summary: a sheet of paper held to the board by two magnets */
+.st-key-summary { position: relative; background: #f3edda; padding: 32px; border-radius: var(--radius); box-shadow: 0 8px 16px rgb(0 0 0 / .3); }
+.st-key-summary::before, .st-key-summary::after {
+  content: ""; position: absolute; top: -8px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe3a8, #f0a93c 45%, #b87417); box-shadow: 0 3px 4px rgb(0 0 0 / .4);
+}
+.st-key-summary::before { left: 24px; }
+.st-key-summary::after { right: 24px; background: radial-gradient(circle at 35% 30%, #cfe0ff, #6f9be8 45%, #3d62a8); }
 .st-key-summary, .st-key-summary p, .st-key-summary li, .st-key-summary :is(h1, h2, h3, h4, h5, h6) { color: #14244a; }
 .st-key-summary :is(p, li) { font-size: 17px; line-height: 1.6; max-width: 68ch; }
 .st-key-summary :is(h1, h2, h3, h4, h5, h6) { font-size: 20px; padding: 12px 0 4px; }
@@ -71,16 +107,16 @@ h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important
 
 /* Jargon glossary under the summary */
 .glossary { padding: 24px 32px; border-radius: var(--radius); border: var(--outline); background: rgb(255 255 255 / .05); }
-.glossary h3 { margin: 0 0 16px; padding: 0; font-size: 20px; }
+.glossary h3 { margin: 0 0 16px; padding: 0; font-size: 22px; }
 .glossary dl { display: grid; gap: 16px; margin: 0 !important; padding: 0 !important; }
 .glossary dt { margin: 0; padding: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .glossary :is(dt, dd)::first-letter { text-transform: uppercase; }
-.glossary dd { margin: 0 !important; padding: 0; font-size: 16px; line-height: 1.5; color: #c9d6ec; text-wrap: pretty; }
+.glossary dd { margin: 0 !important; padding: 0; font-size: 16px; line-height: 1.5; color: #dcebe3; text-wrap: pretty; }
 
 @media (max-width: 640px) {
   .stMainBlockContainer { padding: 64px 16px 48px; }
-  .stColumn:has(.st-key-intro) { padding: 16px; }
+  .stColumn:has(.st-key-intro) { padding: 16px 16px 32px; border-width: 8px; }
   .stHorizontalBlock:has(.st-key-lexi) { gap: 16px; }
-  h1 { font-size: 32px !important; }
+  h1 { font-size: 34px !important; }
   .st-key-summary, .glossary { padding: 16px; }
 }
