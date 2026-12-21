@@ -30,7 +30,7 @@ The project started as an idea for a browser extension that explains jargon. I c
 | **Backend** | Me | Connecting to the model, writing the prompts, building the chains, and splitting and combining long texts |
 | **Frontend** | AI (Claude Code, by Anthropic) | The Streamlit page: text box, length picker, button, loading and error messages, layout, and the guide character, Lexi |
 
-I wrote the backend code myself to practice what I have learned. Claude also wrote the step-by-step guide in the comments of `app.py`, and helped by explaining concepts and checking my code.
+I wrote the backend code myself to practice what I have learned. Claude also wrote the step-by-step guide I followed, and helped by explaining concepts and checking my code.
 
 The two parts meet at one function, `summarize(text, length_choice)`. The frontend calls it and shows whatever it returns.
 
