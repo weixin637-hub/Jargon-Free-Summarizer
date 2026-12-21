@@ -3,3 +3,7 @@
 __pycache__/
 .streamlit/secrets.toml
 sample_article.txt
+
+
+#app steps copy saved
+app_instruction.py
