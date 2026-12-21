@@ -114,7 +114,7 @@ api_key = os.getenv("NVIDIA_API_KEY")
 
 llm_fast = ChatNVIDIA( #faster response, with thinking disabled
     model=base_model,
-    temperature=0.4,
+    temperature=0.2,
     max_completion_tokens=2048,
     model_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
 )
@@ -145,7 +145,7 @@ llm_thinking = ChatNVIDIA( #as thinking is enabled, response time dulls and is s
 # and each value is an INSTRUCTION SENTENCE telling the LLM what to produce.
 Summarization = {
     "Short": "Summarize this text in 2 to 3 sentences with only the main point",
-    "Medium": "Summarize this text to only one paragraph plus 3 to 5 bullet points",
+    "Medium": "Write exactly one short paragraph with the main idea, then a list of 3 to 5 bullet points with the key facts. Always include the bullet points",
     "Long": "Break down this text with small headings, explaining each part",
 }
 
@@ -318,10 +318,9 @@ splitter = RecursiveCharacterTextSplitter(
 # Each chunk is still summarized separately, so the repeated part will just give
 # the model some context so that ideas are less likely to get lost at the cuts.
 
-with open("sample_article.txt", encoding="utf-8") as file:
-    long_text = file.read()
 
-chunks = splitter.split_text(long_text)
+
+
 #splitting a raw strring -> List[str]
 #split_text() gives us a list of chunks
 
@@ -378,16 +377,16 @@ chunkprompt_template = ChatPromptTemplate.from_messages([
 ])
 
 chunks_chain = chunkprompt_template | llm_fast | parser
-chunk_batchlist = []
+
 # print(chunks_chain.invoke({'text':chunks[0]}))  for testing
-for chunk in chunks:
-    chunk_batchlist.append({'text':chunk})
+# for chunk in chunks:
+#     chunk_batchlist.append({'text':chunk})
     
 
-chunk_summaries = chunks_chain.batch(chunk_batchlist)
-for i in range(len(chunk_summaries)):
-    print(f"{'='*10}Chunk Summary NO {i+1}{'='*10}")
-    print(chunk_summaries[i])
+# chunk_summaries = chunks_chain.batch(chunk_batchlist)
+# for i in range(len(chunk_summaries)): #to check how many chunks that are summarized is inside this list
+#     print(f"{'='*10}Chunk Summary NO {i+1}{'='*10}")
+#     print(chunk_summaries[i])
 
 # print(len(chunk_batchlist)) to check for no of items inside the list, that contains dictionaries
 
@@ -412,8 +411,30 @@ for i in range(len(chunk_summaries)):
 # Join all the mini-summaries into one string, then feed THAT into your main
 # summary_chain from Step 7, along with the user's chosen length instruction.
 #
+# print("=====================================================")
+# combined_summary = "\n\n".join(chunk_summaries)
+# # How to read it
+
+# # "Take this separator, and use it to join everything in this list."
+
+# # "\n\n" is the separator. \n means "new line", so two of them leave a blank line.
+# # .join(...) glues the list together into one string.
+# # chunk_summaries is your list of strings from .batch().
+
+#     # print(type(combined_summary))
+# # print(combined_summary)
+# print(summary_chain.invoke(
+#     {'text': combined_summary,
+#     'length_instruction':Summarization["Medium"]}
+# ))
+
+
+
+
+
+
 # This "summarize pieces, then summarize the summaries" idea is called
-# MAP-REDUCE. It's the same as the "corrected_generator_chain" slide:
+# MAP-REDUCE. It's the same as the "corrected_generator_chain" jupyter notebook from "23-combining-chains":
 # the output of one chain becomes the input of the next.
 
 
@@ -421,6 +442,34 @@ for i in range(len(chunk_summaries)):
 # Step 12 [One function to rule them all]
 # -----------------------------------------------------------------------------
 # Write a function, e.g.  summarize(text, length_choice), that:
+
+def summarize(text, length_choice): 
+    if len(text) > 15000: #for text that are way too long, we split it into chunks and summarize each chunk first (map-reduce path)
+        chunks = splitter.split_text(text)
+        chunk_batchlist = []
+        for chunk in chunks:
+            chunk_batchlist.append({'text':chunk})
+        chunk_summaries = chunks_chain.batch(chunk_batchlist)
+        combined_summary = "\n\n".join(chunk_summaries)
+        return summary_chain.invoke(
+    {'text': combined_summary,
+    'length_instruction':Summarization[length_choice]})
+
+    else: #for short enough text, send it straight to summary_chain (fast path)
+        return summary_chain.invoke(
+    {'text': text,
+    'length_instruction':Summarization[length_choice]})
+
+
+
+
+# print(summarize(text_to_test, "Short")) #testing with the sample text and short summary
+
+# with open("sample_article.txt", encoding="utf-8") as file:
+#     print(summarize(file.read(), "Long")) #testing with the sample text and long summary
+
+
+
 #   1. looks up the length instruction from your Step 4 dictionary
 #   2. checks how long the text is:
 #        - short enough?  -> send it straight to summary_chain (fast path)

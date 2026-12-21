@@ -63,10 +63,10 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - ✅ **Step 6:** Build the prompt template
 - ✅ **Step 7:** Connect the template, model and output parser into a chain
 - ✅ **Step 8:** Test all three lengths and improve the prompts
-- ⬜ **Step 9:** Split long text into chunks
-- ⬜ **Step 10:** Summarize every chunk
-- ⬜ **Step 11:** Combine the chunk summaries into one
-- ⬜ **Step 12:** Put it all into one `summarize()` function
+- ✅ **Step 9:** Split long text into chunks
+- ✅ **Step 10:** Summarize every chunk
+- ✅ **Step 11:** Combine the chunk summaries into one
+- ✅ **Step 12:** Put it all into one `summarize()` function
 
 ### Frontend (AI)
 
