@@ -38,10 +38,10 @@ function makeStamp(text, { size, blur }, dpr) {
 
 function start(canvas) {
   const ctx = canvas.getContext("2d");
-  let columns = [], stamps = [], last = 0, frame = 0, width = 0, height = 0;
+  let columns = [], stamps = [], last = 0, timer = 0, width = 0, height = 0, dpr = 1, stopped = false;
 
   function setUp() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = width * dpr;
@@ -59,45 +59,67 @@ function start(canvas) {
       for (let x = phone ? 7 : layer.gap * 0.4; x < side + fade; x += layer.gap * (0.8 + Math.random() * 0.4)) {
         const strength = x < side ? 1 : 1 - (x - side) / fade;
         for (const place of [x, width - x]) {
-          columns.push({
-            number, layer, x: place, strength,
-            digits: Array.from({ length: Math.ceil(height / layer.size) + 2 }, digit),
-            light: between(layer.light), speed: between(layer.speed), offset: Math.random() * layer.size,
-            wave: Math.random() * 10,
-          });
+          const digits = Array.from({ length: Math.ceil(height / layer.size) + 1 }, digit);
+          const strip = document.createElement("canvas");
+          strip.width = layer.size * 2 * dpr;
+          strip.height = digits.length * layer.size * dpr;
+          const pen = strip.getContext("2d");
+          pen.scale(dpr, dpr);
+          const column = {
+            layer, stamps: stamps[number], x: place, digits, strip, pen,
+            light: OPACITY * strength * between(layer.light), speed: between(layer.speed),
+            offset: Math.random() * height, wave: Math.random() * 10,
+          };
+          digits.forEach((_, row) => drawDigit(column, row));
+          columns.push(column);
         }
       }
     });
   }
 
+  // Each column is painted once onto its own strip. Moving a strip is one quick step,
+  // so only the digits that flip need drawing again.
+  function drawDigit(column, row) {
+    const { layer: { size }, pen, digits, light, wave } = column;
+    pen.save();
+    pen.beginPath();
+    pen.rect(0, row * size, size * 2, size);
+    pen.clip();
+    pen.clearRect(0, row * size, size * 2, size);
+    for (const near of [row - 1, row, row + 1]) { // the glow of the digits above and below reaches in here
+      if (near < 0 || near >= digits.length) continue;
+      pen.globalAlpha = light * (0.55 + 0.45 * Math.sin((near + wave) * 0.35));
+      pen.drawImage(column.stamps[digits[near]], 0, (near - 0.5) * size, size * 2, size * 2);
+    }
+    pen.restore();
+  }
+
   function draw(seconds) {
     ctx.clearRect(0, 0, width, height);
     for (const column of columns) {
-      const { layer, digits } = column;
-      column.offset += column.speed * seconds;
-      while (column.offset >= layer.size) { // moved down one whole digit: add a new one at the top
-        column.offset -= layer.size;
-        digits.pop();
-        digits.unshift(digit());
-        column.wave -= 1;
+      const { layer: { size }, digits, strip, x } = column;
+      const tall = digits.length * size;
+      if (seconds) {
+        const flips = digits.length * CHANGE; // for example 2.4 means 2 digits, and sometimes a 3rd
+        for (let n = Math.floor(flips + Math.random()); n > 0; n--) {
+          const row = Math.floor(Math.random() * digits.length);
+          digits[row] = 1 - digits[row];
+          drawDigit(column, row);
+        }
       }
-      const room = layer.size * 2;
-      for (let row = 0; row < digits.length; row++) {
-        if (Math.random() < CHANGE) digits[row] = 1 - digits[row];
-        const shine = 0.55 + 0.45 * Math.sin((row + column.wave) * 0.35);
-        ctx.globalAlpha = OPACITY * column.light * column.strength * shine;
-        ctx.drawImage(stamps[column.number][digits[row]], column.x - layer.size,
-          (row - 1) * layer.size + column.offset - layer.size / 2, room, room);
-      }
+      column.offset = (column.offset + column.speed * seconds) % tall;
+      ctx.drawImage(strip, x - size, column.offset, size * 2, tall);
+      ctx.drawImage(strip, x - size, column.offset - tall, size * 2, tall); // the part coming in from the top
     }
   }
 
-  function tick(now) {
-    if (now - last >= FRAME) {
+  // A timer instead of running on every screen refresh, which can be 240 times a second
+  function tick() {
+    timer = setTimeout(() => requestAnimationFrame((now) => {
       draw(Math.min(0.1, (now - last) / 1000));
       last = now;
-    }
-    frame = requestAnimationFrame(tick);
+      if (!stopped) tick();
+    }), FRAME);
   }
 
   function resized() {
@@ -108,10 +130,11 @@ function start(canvas) {
 
   setUp();
   if (calm.matches) draw(0); // a still picture for people who turn animations off
-  else frame = requestAnimationFrame(tick);
+  else tick();
   window.addEventListener("resize", resized);
   return () => {
-    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    stopped = true;
     window.removeEventListener("resize", resized);
   };
 }

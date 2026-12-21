@@ -1,6 +1,6 @@
 """The look of the page: Lexi, her monitor, the background and the copy button.
 
-app.py uses add_style(), show_warning(), show_lexi(), show_character_count()
+app.py uses add_style(), add_background(), save_lexi_space(), show_warning(), show_lexi(), show_character_count()
 show_glossary() and show_copy_button().
 Nothing in here talks to the model.
 """
@@ -110,6 +110,16 @@ _copy = st.components.v2.component(
 )
 
 
+def save_lexi_space(column):
+    """Make an empty spot for Lexi, so the form doesn't jump down when she appears.
+
+    On a phone she sits above the form, so her spot needs a height straight away.
+    page.css sets the exact height a moment later. On a computer she's beside it.
+    """
+    on_phone = "Mobi" in st.context.headers.get("User-Agent", "")
+    return column.container(key="lexi_space", height=396 if on_phone else "content", border=False)
+
+
 def show_lexi(mood, line):
     """Show Lexi. mood is "idle", "ready", "thinking", "done" or "worried"."""
     _lexi(key="lexi", data={"mood": mood, "line": line, "idlePoses": IDLE_POSES})
@@ -144,10 +154,15 @@ def show_copy_button(text):
 
 
 def add_style():
-    """The page's colours and spacing, and the falling 0s and 1s behind it."""
+    """The page's colours, spacing and greenboard."""
     css = read("page.css")
     for name in ("board_light", "chalk_dust", "chalk_line", "chalk_mask", "chalk_tray"):
         css = css.replace(f"picture({name})", f"url({picture(name)})")
-    st.html(f"<style>{css}</style>")
+    # st.markdown, not st.html: it loads together with the page's text, so the text never shows unstyled
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+
+def add_background():
+    """The falling 0s and 1s behind the page."""
     with st.container(key="rain"):
         _rain(key="digits")

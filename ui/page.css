@@ -48,13 +48,21 @@ h1, h2, h3, .glossary h3 { font-family: Kalam, var(--st-heading-font, sans-serif
 .stAppHeader { background: transparent; }
 .st-key-rain { position: absolute; height: 0; }
 
-.stMainBlockContainer { max-width: calc(var(--page) + 64px); padding: 48px 32px 64px; }
+.stMainBlockContainer { max-width: calc(var(--page) + 64px); padding: 64px 32px 64px; }
 h1 { text-wrap: balance; font-size: 38px !important; line-height: 1.2 !important; padding: 0 0 16px !important; }
 .st-key-intro p { font-size: 18px; }
 
+/* Save Lexi's space before she loads, so nothing jumps when she appears.
+   The first part is her monitor's height, and the second is the gap and her chat bubble. */
+@media (max-width: 640px) {
+  .st-key-lexi_space { min-height: calc((100vw - 64px) * .625 + 32px + 160px); }
+}
+
+.st-key-lexi_space { height: auto !important; overflow: visible !important; }
+
 /* Keep Lexi in view while a long summary scrolls past */
 @media (min-width: 641px) {
-  .stColumn:has(.st-key-lexi) { position: sticky; top: 48px; align-self: flex-start; }
+  .stColumn:has(.st-key-lexi) { position: sticky; top: 64px; align-self: flex-start; }
 }
 
 /* Text box: same corners and outline as the cards. The selector and buttons are fully round */
