@@ -60,6 +60,15 @@ h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important
 .st-key-summary :is(p, li) { font-size: 17px; line-height: 1.6; max-width: 68ch; }
 .st-key-summary :is(h1, h2, h3, h4, h5, h6) { font-size: 20px; padding: 12px 0 4px; }
 
+/* Upload box: a quiet row under the text box */
+[data-testid="stFileUploaderDropzone"] { background: transparent; border: var(--outline); border-radius: var(--radius); padding: 8px 16px 8px 8px; min-height: 0; }
+
+/* Chat with Lexi */
+.st-key-chat [data-testid="stChatMessage"] { padding: 16px; border-radius: var(--radius); border: var(--outline); background: transparent; }
+.st-key-chat [data-testid="stChatMessage"][aria-label*="Lexi"] { background: rgb(255 255 255 / .05); }
+.st-key-chat [data-testid="stChatMessage"] img { width: 40px; height: 40px; border-radius: 50%; }
+.st-key-chat p { font-size: 16px; line-height: 1.55; }
+
 /* Jargon glossary under the summary */
 .glossary { padding: 24px 32px; border-radius: var(--radius); border: var(--outline); background: rgb(255 255 255 / .05); }
 .glossary h3 { margin: 0 0 16px; padding: 0; font-size: 20px; }

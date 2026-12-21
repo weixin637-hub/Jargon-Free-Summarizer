@@ -12,6 +12,7 @@ from pathlib import Path
 import streamlit as st
 
 FOLDER = Path(__file__).parent
+LEXI_FACE = str(FOLDER / "lexi_face.png")  # her picture in the chat
 
 # Lexi changes pose while she waits. Set this to False for the first version,
 # where she only leans on the edge. Restart Streamlit after changing it.
@@ -55,7 +56,10 @@ _count = st.components.v2.component(
         const count = (text) => show([...text].length);  // counts an emoji as 1, like Python
         const typed = (event) => { if (event.target.matches?.(box)) count(event.target.value); };
         const current = document.querySelector(box);
-        if (current) count(current.value); else show(data.start);
+        // A file has just filled the box if Python's number changed, and the box may need a moment to catch up.
+        if (!current || line.start !== data.start) show(data.start); else count(current.value);
+        line.start = data.start;
+        setTimeout(() => { const now = document.querySelector(box); if (now) count(now.value); }, 300);
         line.stop?.();  // never listen twice when Streamlit re-runs
         document.addEventListener("input", typed);
         line.stop = () => document.removeEventListener("input", typed);
