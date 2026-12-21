@@ -1,0 +1,131 @@
+"""The look of the page: Lexi, her monitor, the background and the copy button.
+
+app.py uses add_style(), show_warning(), show_lexi(), show_character_count()
+and show_copy_button().
+Nothing in here talks to the model.
+"""
+
+from base64 import b64encode
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+FOLDER = Path(__file__).parent
+
+# Lexi changes pose while she waits. Set this to False for the first version,
+# where she only leans on the edge. Restart Streamlit after changing it.
+IDLE_POSES = True
+
+
+def read(name):
+    return (FOLDER / name).read_text(encoding="utf-8")
+
+
+_lexi = st.components.v2.component(
+    "lexi_guide", html=read("guide.html"), css=read("guide.css"), js=read("guide.js")
+)
+
+_rain = st.components.v2.component(
+    "digit_rain",
+    html='<canvas aria-hidden="true"></canvas>',
+    css="canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }",
+    js=read("rain.js"),
+)
+
+_count = st.components.v2.component(
+    "live_count",
+    html="<p></p>",
+    css="""
+    p { margin: 0; font: 400 15px/24px var(--st-font); color: #b7c9e6; }
+    p.over { color: #ffdf9e; font-weight: 600; }
+    """,
+    js="""
+    // Counts in the browser on every keystroke or paste. Python only gets the
+    // text when the visitor clicks away, which is too late for a live count.
+    export default function ({ data, parentElement }) {
+        const line = parentElement.querySelector("p");
+        const box = `.st-key-${data.box} textarea`;
+        const show = (total) => {
+            const over = total > data.limit;
+            line.textContent = `${total.toLocaleString("en")} of ${data.limit.toLocaleString("en")} characters`
+                + (over ? ". That's too long, so please shorten it." : "");
+            line.classList.toggle("over", over);
+        };
+        const count = (text) => show([...text].length);  // counts an emoji as 1, like Python
+        const typed = (event) => { if (event.target.matches?.(box)) count(event.target.value); };
+        const current = document.querySelector(box);
+        if (current) count(current.value); else show(data.start);
+        line.stop?.();  // never listen twice when Streamlit re-runs
+        document.addEventListener("input", typed);
+        line.stop = () => document.removeEventListener("input", typed);
+        return line.stop;
+    }
+    """,
+)
+
+_copy = st.components.v2.component(
+    "copy_button",
+    html='<button type="button">Copy</button>',
+    css="""
+    button {
+        width: 100%; min-height: 48px; padding: 8px 16px; cursor: pointer;
+        font: 600 16px var(--st-font); color: var(--st-text-color);
+        background: transparent; border: 1px solid var(--st-border-color);
+        border-radius: var(--st-button-radius);
+    }
+    button:hover { border-color: var(--st-primary-color); color: var(--st-primary-color); }
+    button:focus-visible { outline: 3px solid var(--st-primary-color); outline-offset: 2px; }
+    """,
+    js="""
+    export default function ({ data, parentElement }) {
+        const button = parentElement.querySelector("button");
+        button.textContent = "Copy";
+        const copyOldWay = () => {  // for browsers that block the modern way
+            const box = document.createElement("textarea");
+            box.value = data;
+            box.style.cssText = "position:fixed;opacity:0";
+            document.body.append(box);
+            box.select();
+            const worked = document.execCommand("copy");
+            box.remove();
+            return worked;
+        };
+        button.onclick = async () => {
+            const worked = await navigator.clipboard.writeText(data).then(() => true, copyOldWay);
+            button.textContent = worked ? "Copied" : "Copy didn't work";
+            setTimeout(() => { button.textContent = "Copy"; }, 2500);
+        };
+    }
+    """,
+)
+
+
+def show_lexi(mood, line):
+    """Show Lexi. mood is "idle", "ready", "thinking", "done" or "worried"."""
+    _lexi(key="lexi", data={"mood": mood, "line": line, "idlePoses": IDLE_POSES})
+
+
+def show_warning(text):
+    """An amber strip with the pixel danger icon (danger.svg)."""
+    icon = b64encode(read("danger.svg").encode()).decode()  # Streamlit removes plain <svg> tags
+    st.html(
+        f'<div class="privacy" role="note"><img alt="Warning" src="data:image/svg+xml;base64,{icon}">'
+        f"<p>{escape(text)}</p></div>"
+    )
+
+
+def show_character_count(box, start, limit):
+    """A live count for the text box whose key is `box`."""
+    _count(key="count", data={"box": box, "start": start, "limit": limit})
+
+
+def show_copy_button(text):
+    _copy(key="copy", data=text)
+
+
+def add_style():
+    """The page's colours and spacing, and the falling 0s and 1s behind it."""
+    st.html(f"<style>{read('page.css')}</style>")
+    with st.container(key="rain"):
+        _rain(key="digits")

@@ -1,0 +1,135 @@
+/* Lexi, her monitor and her chat bubble. Colours are set once here.
+   Corners are all 16px, and spacing goes up in steps of 8px. */
+.guide {
+  --bubble: #f3edda; --radius: 16px; --frame: #ece3cb; --frame-shade: #b8ad8e;
+  font-family: var(--st-font, sans-serif);
+  color: #f3edda;
+  container-type: inline-size;
+}
+.monitor {
+  padding: 16px; border-radius: var(--radius);
+  background: linear-gradient(160deg, #f8f1dd, var(--frame) 45%, var(--frame-shade));
+  box-shadow: 0 24px 48px rgb(0 0 0 / .35);
+}
+.glass {
+  position: relative; aspect-ratio: 1; border-radius: var(--radius); border: 16px solid #4c6f72; background: #4c6f72;
+}
+.screen { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 42%, #1d4a57, #0f2b36 70%); box-shadow: inset 0 0 40px rgb(0 0 0 / .5);
+}
+.scene { position: absolute; inset: auto 0 0; aspect-ratio: 1; }
+.globe { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.globe:active { cursor: grabbing; }
+.lexi { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 14px rgb(168 236 192 / .35)); }
+.perch { inset: auto 0 0; height: auto; aspect-ratio: 1; }
+.scanlines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgb(255 255 255 / .035) 0 1px, transparent 1px 4px); }
+
+/* ---- chat bubble ---- */
+.talk {
+  margin-top: 32px;    /* room for her legs, so they never cover her words */
+  min-height: 112px;   /* keeps the page still when her line gets shorter or longer */
+}
+.bubble {
+  position: relative; width: fit-content; min-width: 200px; max-width: 100%; box-sizing: border-box;
+  padding: 16px 24px; border-radius: var(--radius); background: var(--bubble); color: #0b1b45;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .3);
+}
+.bubble::before { /* the little tail pointing up at Lexi */
+  content: ""; position: absolute; left: 32px; bottom: calc(100% - 1px); width: 32px; height: 16px;
+  background: var(--bubble); clip-path: path("M0 16C10 15 18 9 22 0C24 8 27 14 32 16Z");
+}
+.name { display: block; margin-bottom: 2px; font-weight: 700; font-size: 15px; color: #4a5680; }
+.line { margin: 0; font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.dots { display: none; gap: 8px; padding-top: 8px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #4a5680; }
+.guide[data-mood="thinking"] .dots { display: flex; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- which arms, eyes and mouth to show ----
+   The faces use variables because the sitting poses reuse the same head drawing,
+   and variables are the only thing that reaches those copies. */
+.eyes-open { display: var(--open-eyes, inline); }
+.eyes-happy { display: var(--happy-eyes, none); }
+.eyes-sleep { display: var(--closed-eyes, none); }
+.m-smile { display: var(--smile, none); }
+.m-open { display: var(--talk, none); }
+.m-think { display: var(--hmm, none); }
+.m-worry { display: var(--worry, none); }
+.guide:is([data-mood="idle"], [data-mood="ready"], [data-mood="done"]) { --smile: inline; }
+.guide[data-mood="thinking"] { --hmm: inline; }
+.guide[data-mood="worried"] { --worry: inline; }
+.guide[data-mood="done"] { --happy-eyes: inline; --open-eyes: none; }
+.guide:is([data-act="nap"], [data-act="stretch"]) { --closed-eyes: inline; --open-eyes: none; }
+.guide[data-act="stretch"], .guide.mouth-open { --talk: inline; --smile: none; --hmm: none; --worry: none; }
+
+.arm, .sweat, .act-nap, .act-stretch, .side, .perch { display: none; }
+.guide[data-mood="idle"] .arm-rest, .guide[data-mood="worried"] .arm-rest,
+.guide[data-mood="ready"] .arm-point, .guide[data-mood="thinking"] .arm-chin, .guide[data-mood="done"] .arm-present,
+.guide[data-mood="worried"] .sweat { display: block; }
+.brow-l, .brow-r { transform-box: fill-box; transform-origin: center; transition: transform .3s; }
+.guide[data-mood="worried"] .brow-l { transform: translateY(-2px) rotate(-14deg); }
+.guide[data-mood="worried"] .brow-r { transform: translateY(-2px) rotate(14deg); }
+.guide[data-mood="thinking"] .brow-r { transform: translateY(-6px); }
+
+/* ---- idle poses: data-act says which one ---- */
+.front { transition: transform .9s cubic-bezier(.35, 1.2, .5, 1); }
+.torso { transform-origin: 400px 480px; }
+.guide:is([data-act="nap"], [data-act="stretch"]) :is(.arm-left, .arm-rest) { display: none; }
+.guide[data-act="chin"] .arm-rest { display: none; }
+.guide[data-act="chin"] .arm-chin, .guide[data-act="nap"] .act-nap, .guide[data-act="stretch"] .act-stretch,
+.guide[data-act="side"] .side, .guide[data-act="sit"] .perch { display: block; }
+.guide:is([data-act="side"], [data-act="sit"]) .front { display: none; }
+.guide[data-act="nap"] .torso { transform: translateY(228px) rotate(-10deg); }
+.guide[data-act="chin"] .head { transform: rotate(-3deg); }
+.guide[data-act="stretch"] .head { transform: rotate(3deg) translateY(-6px); }
+.guide[data-act="away"] .front { transform: translateY(720px); }
+.look { transition: transform .25s ease-out; }
+
+/* ---- movement ---- */
+.head { transform-origin: 400px 480px; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+.guide[data-mood="ready"] .head { transform: rotate(3deg); }
+.guide[data-mood="thinking"] .head { transform: rotate(-4deg); }
+.guide[data-mood="done"] .head { transform: rotate(4deg); }
+.guide[data-mood="worried"] .head { transform: rotate(-3deg) translateY(4px); }
+.lid { transform-origin: 0 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .body-bob { animation: bob 4.5s ease-in-out infinite; }
+  .tail { transform-origin: 450px 240px; animation: sway 5.5s ease-in-out infinite; }
+  .ahoge { transform-origin: 400px 204px; animation: sway 3.2s ease-in-out infinite; }
+  .lid { animation: blink 5s infinite; }
+  .side { animation: bob 5s ease-in-out infinite; }
+  .leg { transform-origin: 360px 815px; animation: swing 2.6s ease-in-out infinite; }
+  .leg-b { animation-delay: -1.3s; }
+  .guide[data-act="stretch"] .act-stretch { transform-origin: 400px 620px; animation: reach 2.4s ease-in-out infinite; }
+  .lexi.flicker { animation: flicker .34s steps(1); }
+  .dots i { animation: typing 1.2s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; }
+  .dots i:nth-child(3) { animation-delay: .3s; }
+}
+@keyframes bob { 50% { transform: translateY(5px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(2deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
+@keyframes swing { 0%, 100% { transform: rotate(3.5deg) scaleY(1); } 50% { transform: rotate(-3.5deg) scaleY(.93); } }
+@keyframes reach { 50% { transform: scaleY(1.035); } }
+/* Lexi is a picture on a screen, so she flickers when she changes pose */
+@keyframes flicker {
+  0% { opacity: .75; transform: translateX(6px); }
+  25% { opacity: .15; transform: translateX(-10px) scaleY(1.02); }
+  50% { opacity: .35; transform: translateX(8px) scaleX(1.03); }
+  75% { opacity: .8; transform: translateX(-3px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes typing { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+/* Narrow column (tablets and phones) */
+@container (max-width: 400px) {
+  .bubble { padding: 16px; }
+  .line { font-size: 16px; }
+}
+
+@media (max-width: 640px) {
+  .monitor { padding: 8px; }
+  .glass { aspect-ratio: 16 / 10; border-width: 8px; }
+  .scene { inset: auto 11% 0; }
+  .perch { inset: auto 11% 0; width: 78%; }
+}

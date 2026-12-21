@@ -1,0 +1,69 @@
+/* Small changes to Streamlit's own page. Colours and fonts are in .streamlit/config.toml */
+/* Background: dark blue at the top, neon green at the bottom, across the whole page.
+   The 0s and 1s (rain.js) fall down both sides. */
+.stApp {
+  --page: 1096px;
+  --radius: 16px;                          /* one corner size for every card and box */
+  --outline: 1px solid rgb(255 255 255 / .15); /* one outline, turns mint when focused */
+  isolation: isolate;
+  background: linear-gradient(180deg, #050a22 0%, #0a2362 34%, #08705f 68%, #15996d 100%);
+}
+
+/* The form sits on a dark panel, so the words stay readable on top of the green */
+.stColumn:has(.st-key-intro) {
+  padding: 32px; border-radius: var(--radius);
+  background: rgb(6 13 40 / .84); border: var(--outline);
+}
+
+/* Privacy warning */
+.privacy {
+  display: flex; align-items: center; gap: 16px; padding: 16px;
+  border-radius: var(--radius); border: var(--outline); background: rgb(255 183 77 / .14);
+}
+.privacy img { flex: none; width: 56px; height: 56px; border-radius: 8px; }
+.privacy p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; color: #ffdf9e; text-wrap: pretty; }
+
+.stAppHeader { background: transparent; }
+.st-key-rain { position: absolute; height: 0; }
+
+.stMainBlockContainer { max-width: calc(var(--page) + 64px); padding: 64px 32px 64px; }
+h1 { text-wrap: balance; font-size: 36px !important; padding: 0 0 8px !important; }
+.st-key-intro p { font-size: 18px; }
+
+/* Keep Lexi in view while a long summary scrolls past */
+@media (min-width: 641px) {
+  .stColumn:has(.st-key-lexi) { position: sticky; top: 64px; align-self: flex-start; }
+}
+
+/* Text box: same corners and outline as the cards. The selector and buttons are fully round */
+.stTextArea [data-baseweb="textarea"], .stTextArea [data-testid="stTextAreaRootElement"] { border-radius: var(--radius); }
+.stTextArea textarea { font-size: 16px; line-height: 1.55; }
+.stTextArea label p, .stButtonGroup label p { font-size: 16px; font-weight: 600; }
+.stButton button { min-height: 48px; }
+.stButtonGroup button { min-height: 44px; }
+.stButton button p, .stButtonGroup button p { font-size: 16px; font-weight: 600; }
+.st-key-go button:not(:disabled), .st-key-go button:not(:disabled) p { color: #06142e; }
+.st-key-go button p { font-size: 18px; }
+
+/* Length selector: one round outline, with the chosen length as a pill inside it */
+.stButtonGroup [role="radiogroup"] { border: var(--outline); border-radius: 999px; padding: 4px; }
+.stButtonGroup [role="radio"] { border-radius: 999px !important; border-color: transparent !important; margin: 0 !important; background: transparent; }
+.stButtonGroup [role="radio"][aria-checked="true"] { border-color: #4dff9a !important; background: rgb(77 255 154 / .14); }
+.stButtonGroup [role="radio"]:focus-visible { outline: 2px solid #4dff9a; outline-offset: 2px; }
+
+/* Small notes, bright enough to read easily */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #b7c9e6; opacity: 1; font-size: 15px; }
+
+/* The finished summary */
+.st-key-summary { background: #f3edda; padding: 24px 32px; border-radius: var(--radius); }
+.st-key-summary, .st-key-summary p, .st-key-summary li, .st-key-summary :is(h1, h2, h3, h4, h5, h6) { color: #14244a; }
+.st-key-summary :is(p, li) { font-size: 17px; line-height: 1.6; max-width: 68ch; }
+.st-key-summary :is(h1, h2, h3, h4, h5, h6) { font-size: 20px; padding: 12px 0 4px; }
+
+@media (max-width: 640px) {
+  .stMainBlockContainer { padding: 64px 16px 48px; }
+  .stColumn:has(.st-key-intro) { padding: 16px; }
+  .stHorizontalBlock:has(.st-key-lexi) { gap: 16px; }
+  h1 { font-size: 32px !important; }
+  .st-key-summary { padding: 16px; }
+}

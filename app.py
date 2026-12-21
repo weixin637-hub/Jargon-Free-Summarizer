@@ -59,6 +59,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
 from langchain_text_splitters import RecursiveCharacterTextSplitter #never learnt yet
+
+from ui.guide import add_style, show_character_count, show_copy_button, show_lexi, show_warning  # frontend: Lexi and the page's look (ui folder)
 #will need to learn as i go
 import os
 from dotenv import load_dotenv
@@ -492,6 +494,72 @@ def summarize(text, length_choice):
 #   WHOLE file from top to bottom. That's normal! It's why your LLM and
 #   chains should be created once near the top, and the UI goes at the bottom.
 
+st.set_page_config(page_title="Jargon-Free Summarizer", page_icon=":material/menu_book:", layout="wide")
+add_style()
+
+MAX_CHARS = 100_000  # about 16,000 words. Protects the free API quota.
+
+LENGTH_NOTES = {
+    "Short": "2 to 3 sentences with just the main point.",
+    "Medium": "One paragraph and a few key points.",
+    "Long": "Every part explained, with small headings.",
+}
+
+# What Lexi says when something goes wrong.
+PROBLEMS = {
+    "empty": "I need something to read first. Paste your text into the box.",
+    "too_long": f"That's more than I can read at once. Please cut it to {MAX_CHARS:,} characters or fewer.",
+    "key": "I can't sign in to the AI service. The app's owner needs to check the API key.",
+    "busy": "The AI service is busy right now. Wait a minute, then try again. Your text is still here.",
+    "slow": "The AI service took too long to answer. Try again. Your text is still here.",
+    "offline": "I can't reach the AI service. Check the internet connection, then try again.",
+    "blank": "The summary came back empty. Try again, that usually fixes it.",
+    "other": "The AI service had a problem and couldn't finish. Try again in a minute. Your text is still here.",
+}
+
+# Streamlit forgets normal variables on every re-run, but remembers st.session_state.
+state = st.session_state
+state.setdefault("step", "waiting")   # waiting, working, done or problem
+state.setdefault("problem", None)     # a name from PROBLEMS
+state.setdefault("result", None)      # the last summary and its length
+
+
+def start_summary():
+    """Runs when Summarize or Try again is clicked. This is also Step 15."""
+    text = state.pasted.strip()
+    state.problem = "empty" if not text else "too_long" if len(text) > MAX_CHARS else None
+    state.step = "problem" if state.problem else "working"
+
+
+def input_changed():
+    """Runs when the text or the length changes, so Lexi goes back to waiting."""
+    state.step = "waiting"
+
+
+def lexi_now():
+    """Choose Lexi's pose and what she says."""
+    words = len(state.get("pasted", "").split())
+    if state.step == "problem":
+        return "worried", PROBLEMS[state.problem]
+    if state.step == "working":
+        if len(state.pasted.strip()) > 15000:  # the same limit as summarize() in Step 12
+            return "thinking", "This is a long one... so I'm reading it in parts. It can take half a minute or more please be patient with me!"
+        return "thinking", "Let me read through this..."
+    if state.step == "done":
+        return "done", "Here it is, without the jargon!"
+    if words:
+        return "ready", f"Got it, {words:,} word{'s' if words != 1 else ''}. Choose a length, then press Summarize."
+    return "idle", "Hey there, I'm Lexi! Paste in something confusing and I'll explain it back in plain English!"
+
+
+left, right = st.columns([5, 6], gap="large")
+
+with right:
+    st.title("Jargon-Free Summarizer", anchor=False)
+    with st.container(key="intro"):
+        st.write("Supercharged with Lexi to help get rid of any jargon by using Nvidia's Nemotron 3.5 Lightning model!")
+    show_warning("Your text is sent to NVIDIA's AI service, so pleaseee~ don't paste anything private!")
+
 
 # -----------------------------------------------------------------------------
 # Step 14 [Add the inputs]
@@ -502,6 +570,32 @@ def summarize(text, length_choice):
 #   - a "Summarize" button             (look up st.button)
 #
 # Each of these returns a value you can store in a variable.
+
+working = state.step == "working"
+
+# Only the button is locked while a summary is being made. Don't add disabled=
+# to the text box or the length picker: if someone types and clicks Summarize
+# straight away, Streamlit would throw away what they just typed.
+# Changing either one while Lexi is working cancels that summary.
+
+with right:
+    pasted = st.text_area(
+        "Your text", key="pasted", height=200, on_change=input_changed,
+        placeholder="Paste an article, a report, a contract...",
+    )
+    show_character_count("pasted", len(pasted), MAX_CHARS)  # updates while typing
+    length_choice = st.segmented_control(
+        "Summary length", list(Summarization), default="Medium", required=True,
+        key="length", on_change=input_changed, width="stretch",
+    )
+    st.caption(LENGTH_NOTES[length_choice])
+    st.button(
+        "Summarizing..." if working else "Summarize", key="go", type="primary",
+        on_click=start_summary, disabled=working, width="stretch",
+    )
+
+with left:
+    show_lexi(*lexi_now())
 
 
 # -----------------------------------------------------------------------------
@@ -514,6 +608,12 @@ def summarize(text, length_choice):
 #     from someone pasting an entire book.
 #
 # Bonus: show a live character count under the text box so users know.
+
+# The check itself is in start_summary() in Step 13, because a button's
+# on_click function runs before the rest of the page. This shows the message.
+if state.step == "problem":
+    with right:
+        st.error(PROBLEMS[state.problem], icon=":material/error:")
 
 
 # -----------------------------------------------------------------------------
@@ -529,6 +629,23 @@ def summarize(text, length_choice):
 # st.write_stream(...) so words appear as they're generated - it feels
 # MUCH faster to the user even though it isn't.
 
+def for_markdown(text):
+    """Keep line breaks, and stop Streamlit reading $5 as maths and ~5 as crossed-out text."""
+    return text.replace("$", "\\$").replace("~", "\\~").replace("\n", "  \n")
+
+
+if state.result and not working:
+    with right:
+        st.subheader(f"{state.result['length']} summary", anchor=False)
+        with st.container(key="summary"):
+            st.markdown(for_markdown(state.result["text"]))
+        copy_column, again_column = st.columns(2)
+        with copy_column:
+            show_copy_button(state.result["text"])
+        with again_column:
+            st.button("Try again", key="again", on_click=start_summary, width="stretch")
+        st.caption("AI can make mistakes. Check the original text for anything important.")
+
 
 # -----------------------------------------------------------------------------
 # Step 17 [Don't let errors crash the page]
@@ -537,6 +654,34 @@ def summarize(text, length_choice):
 # Things that can go wrong: no internet, bad API key, rate limit hit,
 # model is busy. Show a friendly st.error message instead of a scary
 # red stack trace.
+
+def name_problem(error):
+    """Turn a technical error into one of the friendly messages in PROBLEMS."""
+    kind, message = type(error).__name__, str(error)
+    if "[401]" in message or "[403]" in message:
+        return "key"
+    if "[429]" in message:
+        return "busy"
+    if "Timeout" in kind or "[504]" in message:
+        return "slow"
+    if "Connection" in kind:
+        return "offline"
+    return "other"
+
+
+if working:
+    try:
+        with right, st.spinner("Writing your summary..."):
+            summary = summarize(pasted.strip(), length_choice).strip()
+        if summary:
+            state.result = {"text": summary, "length": length_choice}
+            state.step = "done"
+        else:
+            state.step, state.problem = "problem", "blank"
+    except Exception as error:
+        print("Summary failed:", type(error).__name__, str(error)[:300])  # for you, in the terminal
+        state.step, state.problem = "problem", name_problem(error)
+    st.rerun()  # run the page again so Lexi and the summary update
 
 
 # -----------------------------------------------------------------------------

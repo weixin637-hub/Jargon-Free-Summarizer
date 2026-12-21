@@ -2,7 +2,7 @@
 
 Paste in a long, complicated text and get a plain-English summary back, in short, medium or long form.
 
-> **Status: in progress.** Setup, the model connection and the summary lengths (Steps 0–8) are done. The app can summarize the text to a certain extent at the moment o-o
+> **Status: working, still being tested.** The summarizer (Steps 0–12) and the web page (Steps 13–17) are done. Final testing and putting it online are next.
 
 ## The idea
 
@@ -48,7 +48,7 @@ Splitting a long text, summarizing each piece and then combining the results is 
 - **Python**
 - **LangChain** for prompt templates and chains
 - **NVIDIA's hosted API** for the model, `nvidia/nemotron-3.5-lightning-30b-a3b`
-- **Streamlit** for the web page
+- **Streamlit** for the web page, with a custom guide character, Lexi, drawn in SVG (in the `ui` folder)
 
 ## Steps to finish
 
@@ -70,11 +70,11 @@ Splitting a long text, summarizing each piece and then combining the results is 
 
 ### Frontend (AI)
 
-- ⬜ **Step 13:** Create the page with a title and short description
-- ⬜ **Step 14:** Add the text box, length picker and button
-- ⬜ **Step 15:** Check for empty or overly long text
-- ⬜ **Step 16:** Show the summary, with a loading indicator
-- ⬜ **Step 17:** Show friendly error messages
+- ✅ **Step 13:** Create the page with a title and short description
+- ✅ **Step 14:** Add the text box, length picker and button
+- ✅ **Step 15:** Check for empty or overly long text
+- ✅ **Step 16:** Show the summary, with a loading indicator
+- ✅ **Step 17:** Show friendly error messages
 
 ### Both
 
@@ -109,7 +109,7 @@ You'll need Python and a free API key from [build.nvidia.com](https://build.nvid
 3. Install the packages:
 
    ```powershell
-   python -m pip install langchain-nvidia-ai-endpoints langchain-core langchain-text-splitters streamlit python-dotenv
+   python -m pip install -r requirements.txt
    ```
 
 4. Create a file named `.env` in the project folder and add your key:
@@ -118,7 +118,7 @@ You'll need Python and a free API key from [build.nvidia.com](https://build.nvid
    NVIDIA_API_KEY=your-key-here
    ```
 
-5. Start the app. There won't be a page to use until the frontend is built:
+5. Start the app. It opens in your browser:
 
    ```powershell
    streamlit run app.py
